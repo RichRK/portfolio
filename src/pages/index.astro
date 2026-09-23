@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, shapeFor } from '../lib/posts';
+
+const posts = await getPosts();
+const month = (date: Date) => date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+---
+
+<Base>
+  <section class="intro">
+    <h1>Notes, musings, second thoughts.</h1>
+    <p>
+      I build for the web and write about the mess in between: performance, systems, and the craft
+      of keeping software small.
+    </p>
+  </section>
+
+  <p class="label">Writing</p>
+  <ul class="posts">
+    {
+      posts.map((post, index) => (
+        <li>
+          <a href={`/writing/${post.id}/`}>
+            <span class={`shape ${shapeFor(index)}`} aria-hidden="true" />
+            <h2>{post.data.title}</h2>
+            <time datetime={post.data.date.toISOString()}>{month(post.data.date)}</time>
+            <p>{post.data.description}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

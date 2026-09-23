@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, readingMinutes, shapeFor } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, shape: shapeFor(index) },
+  }));
+}
+
+const { post, shape } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <a class="back" href="/">← All writing</a>
+  <article>
+    <p class="meta">
+      <span class={`shape ${shape}`} aria-hidden="true"></span>
+      <span>
+        <time datetime={post.data.date.toISOString()}>{date}</time> · {readingMinutes(post.body)} min
+        read
+      </span>
+    </p>
+    <h1>{post.data.title}</h1>
+    <Content />
+  </article>
+</Base>
